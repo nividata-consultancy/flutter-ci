@@ -6,6 +6,8 @@ in [docs/maintainers/MAINTAINING.md](docs/maintainers/MAINTAINING.md#migrations)
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-10-23
+
 ### Changed
 - Drive (own Google account): the setup now uses the full `drive` scope instead of
   `drive.file`, so CI can upload into any folder the account can edit, including folders
