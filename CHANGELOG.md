@@ -6,6 +6,14 @@ in [docs/maintainers/MAINTAINING.md](docs/maintainers/MAINTAINING.md#migrations)
 
 ## [Unreleased]
 
+### Changed
+- Drive (own Google account): the setup now uses the full `drive` scope instead of
+  `drive.file`, so CI can upload into any folder the account can edit, including folders
+  made by hand or shared with it. `scripts/tools/gdrive_create_folder.sh` is now optional.
+  No code change is needed: make a new refresh token with the `drive` scope
+  ([ANDROID_SETUP.md](docs/ANDROID_SETUP.md#option-2-your-own-google-account)).
+  Existing `drive.file` tokens keep working with their script-made folders.
+
 ## [2.2.0] - 2026-10-12
 
 ### Removed

@@ -16,8 +16,8 @@ Last checked: **2026-10-05**.
 | Xcode menu | In current Xcode, Xcode Cloud is under **Integrate → Create/Manage Workflows**. | seen in practice |
 | Play upload | `r0adkll/upload-google-play` v1.1.5 (`e738b9d…`). It applies one `status` to all tracks, and the first upload of a new app must be manual. Draft apps only accept `status: draft`. | [upload-google-play](https://github.com/r0adkll/upload-google-play) |
 | Firebase CLI | The standalone binary from `https://firebase.tools/bin/<os>/latest` needs no `sudo`. The upload uses `firebase appdistribution:distribute` with `GOOGLE_APPLICATION_CREDENTIALS`. | [Firebase CLI](https://firebase.google.com/docs/cli) |
-| Drive and service accounts | Service accounts have no storage; they can only upload into **Shared Drives** (Google Workspace). | [Shared drives](https://developers.google.com/workspace/drive/api/guides/about-shareddrives) |
-| Google OAuth consent screen | External apps in "Testing" get refresh tokens that expire after 7 days. Publishing needs app name, support email, home page, privacy policy and an authorized domain. `drive.file` is a non-sensitive scope (no verification needed). | Google Cloud Console; seen in practice |
+| Drive and service accounts | Service accounts have no storage (0 GB for accounts made after 15 April 2025); they can only upload into **Shared Drives** (Google Workspace). Sharing a My Drive folder with one fails with `storageQuotaExceeded`. | [Shared drives](https://developers.google.com/workspace/drive/api/guides/about-shareddrives) |
+| Google OAuth consent screen | External apps in "Testing" get refresh tokens that expire after 7 days. Publishing needs app name, support email, home page, privacy policy and an authorized domain. Tokens of "In production" apps have no expiry date (they stop after 6 months unused or when access is removed). `drive` is a restricted scope: an unverified app shows a warning on sign-in and is limited to 100 users, which is fine for one builds account. | Google Cloud Console; seen in practice; [OAuth: refresh token expiration](https://developers.google.com/identity/protocols/oauth2#expiration) |
 | Pinned action SHAs | Read with `git ls-remote`: checkout v7.0.1, setup-java v6.0.1, upload-artifact v7.0.1, flutter-action v2.23.0, action-gh-release v3.0.3, upload-google-play v1.1.5, actionlint v1.7.12 | `git ls-remote` |
 
 ## Not verified end to end
@@ -26,7 +26,7 @@ Last checked: **2026-10-05**.
 |---|---|---|
 | Xcode Cloud clone depth | Probably shallow (Apple's own examples deepen history). | The prod guard fetches the needed history. Tested against a `--depth 1` clone. |
 | Play production draft with `[internal, production]` | Uploads once to the testing track, then adds that versionCode to production as a draft through the Play API (retried with `changesNotSentForReview=true` if Play asks). | Clear error and a TROUBLESHOOTING section. Check on the first prod tag. |
-| Drive via own account | Refresh token from the OAuth Playground with the project's own Web client; `drive.file` scope. | The folder helper checks the client ID format. Errors show Google's reason. |
+| Drive via own account | Refresh token from the OAuth Playground with the project's own Web client; `drive` scope, unverified app "In production". | Errors show Google's reason. |
 | `CI_XCODEBUILD_EXIT_CODE` | Used if present, only for the Slack message. | Harmless if missing. |
 
 ## Decisions
@@ -55,7 +55,9 @@ Last checked: **2026-10-05**.
     build settings: an app that needs those uses a flavor (its own Xcode scheme, set with
     `ios.flavor`), with one Xcode Cloud workflow per flavor.
 13. **Drive has two options:** a service account plus a Shared Drive (Workspace), or your own
-    Google account plus `drive.file` and a folder created by `scripts/tools/gdrive_create_folder.sh`.
+    Google account plus the `drive` scope, so any folder that account can edit works (requested;
+    `drive.file` only allowed folders made by `scripts/tools/gdrive_create_folder.sh`).
+    No Workspace means no Shared Drives, so the own-account option is the one for us.
     The Drive API is called directly (curl + openssl), with no rclone.
 14. **flutter-ci's own scripts live in `.flutter-ci/`** (sparse checkout of `actions/` and
     `scripts/`), so the workflow, actions and scripts always come from the same version.

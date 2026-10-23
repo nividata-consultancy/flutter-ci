@@ -254,24 +254,26 @@ Do steps 1–4 **signed in as that account**, once. After that, only step 5 is n
    - **Branding:** app name `flutter-ci uploads`; support email and developer email = the
      builds account; **App home page** and **Privacy policy link** = pages on your
      company website; **Authorized domains** = your company domain. **No logo.** Save.
-   - **Data Access → Add or remove scopes:** add `https://www.googleapis.com/auth/drive.file`.
+   - **Data Access → Add or remove scopes:** add `https://www.googleapis.com/auth/drive`
+     (listed under restricted scopes).
    - **Audience:** External → **Publish app**, so it says **In production**. Otherwise the
-     token stops working after 7 days.
+     token stops working after 7 days. In production it has no expiry date; it only stops
+     if it goes unused for 6 months or someone removes the app's access from the account.
+     You don't need Google's verification for this.
 3. **Credentials → Create credentials → OAuth client ID** → **Web application** →
    Authorized redirect URI `https://developers.google.com/oauthplayground` → **Create**.
    Copy the **Client ID** and **Client secret**.
 4. https://developers.google.com/oauthplayground → ⚙️ → ✅ **Use your own OAuth
    credentials** → paste both → in **Input your own scopes** type
-   `https://www.googleapis.com/auth/drive.file` → **Authorize APIs** → sign in with the
-   builds account → **Allow** → **Exchange authorization code for tokens** → copy the
-   **Refresh token**.
-5. **Create the folder** in the Mac Terminal. Folders made by hand in Drive don't work:
-   ```bash
-   ~/Desktop/Projects/flutter-ci/scripts/tools/gdrive_create_folder.sh "MathRiddle builds"
-   ```
-   Paste the client ID, the client secret and the refresh token when asked (the last two
-   stay invisible). It prints a link and a `folder_id`. Put the `folder_id` in the config,
-   then open the link and **Share** the folder with your team.
+   `https://www.googleapis.com/auth/drive` → **Authorize APIs** → sign in with the
+   builds account → on **Google hasn't verified this app** click **Advanced → Go to
+   flutter-ci uploads (unsafe)** (it's your own app) → **Allow** → **Exchange
+   authorization code for tokens** → copy the **Refresh token**.
+5. **Pick the folder.** Any folder the builds account can edit works: one in its own
+   Drive, or one someone shared with it as **Editor**. Open the folder and copy the ID from
+   the address bar (`https://drive.google.com/drive/folders/<folder_id>`) into the config.
+   Share the folder with your team. Uploaded files are owned by the builds account and use
+   its storage (15 GB free), even in someone else's folder.
 6. **Secrets** (in each app that uploads to Drive):
    ```bash
    gh secret set GDRIVE_OAUTH_CLIENT_ID

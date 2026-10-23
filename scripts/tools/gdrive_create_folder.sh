@@ -2,8 +2,9 @@
 # One-time helper (run on your Mac, not in CI): create the Google Drive folder
 # that CI uploads into, using the same OAuth client + refresh token as CI.
 #
-# With the limited `drive.file` scope, CI can only use folders it created
-# itself, so the folder must be created through this script, not by hand.
+# Optional: with the `drive` scope, any folder the account can edit works, so
+# you can also make the folder by hand. Only needed for refresh tokens made with
+# the old `drive.file` scope, which can use only folders created through here.
 #
 # Usage:
 #   scripts/tools/gdrive_create_folder.sh "MathRiddle UAT"

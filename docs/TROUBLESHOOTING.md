@@ -178,6 +178,13 @@ Errors from the folder helper (`gdrive_create_folder.sh`):
 
 - **Service account (Option 1):** the folder must be inside a **Shared Drive**. A My Drive
   folder doesn't work, even when shared. Without Google Workspace, use Option 2.
-- **Own account (Option 2):** that account's Drive is full.
-- `notFound` (Option 2): the folder was made by hand. Create it with
-  `scripts/tools/gdrive_create_folder.sh`, then use the printed `folder_id`.
+- **Own account (Option 2):** that account's Drive is full. Files it uploads into other
+  people's folders count too. Delete old builds.
+
+## Drive: folder not found
+
+- Check `folder_id`: it is the last part of the folder URL.
+- The uploading account needs **Editor** on the folder (Viewer/Commenter isn't enough).
+- A refresh token made with the old `drive.file` scope only sees folders made by
+  `scripts/tools/gdrive_create_folder.sh`. Make a new token with the `drive` scope
+  ([ANDROID_SETUP.md](ANDROID_SETUP.md#option-2-your-own-google-account)).

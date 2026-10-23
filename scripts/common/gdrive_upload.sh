@@ -3,8 +3,8 @@
 #
 # Credentials, first match wins:
 #   A. GDRIVE_OAUTH_CLIENT_ID + GDRIVE_OAUTH_CLIENT_SECRET + GDRIVE_OAUTH_REFRESH_TOKEN
-#      Uploads as a real Google user into their own My Drive (their storage).
-#      Works with personal Gmail accounts.
+#      Uploads as a real Google user (their storage). Works with personal Gmail
+#      accounts. With the `drive` scope: any folder the account can edit.
 #   B. GDRIVE_SERVICE_ACCOUNT_JSON (the service account JSON)
 #      A service account has no storage of its own, so the folder MUST be in a
 #      Shared Drive where the service account is a member (Content manager).
@@ -90,8 +90,8 @@ _gdrive_fail() {
       log_error "Drive: storage quota exceeded. With a service account the folder must be in a Shared Drive; with your own account (OAuth), your Drive is full." \
         "TROUBLESHOOTING.md#drive-storage-quota-exceeded" ;;
     notFound)
-      log_error "Drive: folder not found. With the drive.file scope the folder must be created by scripts/tools/gdrive_create_folder.sh; also check folder_id." \
-        "TROUBLESHOOTING.md#drive-storage-quota-exceeded" ;;
+      log_error "Drive: folder not found. Check folder_id and that the folder is shared with the uploading account as Editor. A refresh token made with the old drive.file scope only sees folders made by scripts/tools/gdrive_create_folder.sh." \
+        "TROUBLESHOOTING.md#drive-folder-not-found" ;;
     *)
       log_error "Drive: upload failed while $phase (HTTP $code${reason:+, $reason}): ${msg:-$(head -c 300 "$body" 2>/dev/null)}" \
         "TROUBLESHOOTING.md#drive-upload-fails" ;;
