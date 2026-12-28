@@ -6,6 +6,16 @@ in [docs/maintainers/MAINTAINING.md](docs/maintainers/MAINTAINING.md#migrations)
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-28
+
+### Changed
+- Android: the APK saved on the GitHub run is kept for 7 days instead of the repo's
+  default (usually 90), so builds use less Actions storage.
+
+### Fixed
+- Android: a failed run artifact upload (e.g. `Artifact storage quota has been hit`) no
+  longer stops the release. The step shows the error and distribution continues.
+
 ## [2.2.1] - 2026-10-23
 
 ### Changed
